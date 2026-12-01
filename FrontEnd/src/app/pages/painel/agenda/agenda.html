@@ -1,0 +1,123 @@
+<header class="pn-cabecalho">
+  <div>
+    <h1>Agenda de visitas</h1>
+    <p>Medições, instalações e manutenções da equipe.</p>
+  </div>
+  <div class="pn-acoes">
+    <button type="button" class="pn-btn pn-btn--primario" (click)="abrirModal()">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      Nova visita
+    </button>
+  </div>
+</header>
+
+<section class="semana pn-cartao" aria-label="Semana">
+  <div class="semana__topo">
+    <button type="button" class="pn-icone-btn" (click)="mudarSemana(-1)" aria-label="Semana anterior">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m14.5 6-6 6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <strong class="semana__rotulo">{{ rotuloSemana() }}</strong>
+    <button type="button" class="pn-icone-btn" (click)="mudarSemana(1)" aria-label="Próxima semana">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9.5 6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <button type="button" class="pn-btn pn-btn--fantasma pn-btn--pequeno semana__hoje" (click)="irParaHoje()">Hoje</button>
+  </div>
+
+  <div class="semana__dias">
+    @for (d of dias(); track d.iso) {
+      <button
+        type="button"
+        class="dia"
+        [class.dia--ativo]="d.iso === diaSelecionado()"
+        [class.dia--hoje]="d.iso === hoje"
+        (click)="diaSelecionado.set(d.iso)"
+        [attr.aria-pressed]="d.iso === diaSelecionado()"
+      >
+        <span class="dia__nome">{{ d.curto }}</span>
+        <span class="dia__numero">{{ d.numero }}</span>
+        <span class="dia__pontos" [attr.aria-label]="d.quantidade + ' visitas'">
+          @if (d.quantidade > 0) {
+            <span class="dia__contagem">{{ d.quantidade }}</span>
+          }
+        </span>
+      </button>
+    }
+  </div>
+</section>
+
+<h2 class="titulo-dia">{{ tituloDia() }}</h2>
+
+<div class="visitas">
+  @for (v of visitasDoDia(); track v.id) {
+    <article class="visita pn-cartao" [class.visita--concluida]="v.concluida" [attr.data-tipo]="v.tipo">
+      <div class="visita__hora">{{ v.hora }}</div>
+      <div class="visita__corpo">
+        <div class="visita__linha">
+          <strong>{{ v.cliente }}</strong>
+          <span class="visita__tipo">{{ tipos[v.tipo] }}</span>
+          @if (v.concluida) { <span class="pn-tag">Concluída</span> }
+        </div>
+        <a class="visita__endereco" [href]="linkMapa(v.endereco)" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21s-6.5-5.7-6.5-11a6.5 6.5 0 0 1 13 0c0 5.3-6.5 11-6.5 11Z" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="10" r="2.3" stroke="currentColor" stroke-width="1.8"/></svg>
+          {{ v.endereco }}
+        </a>
+        <p class="visita__resp">Responsável: {{ v.responsavel }}</p>
+      </div>
+      <div class="visita__acoes">
+        <button type="button" class="pn-btn pn-btn--fantasma pn-btn--pequeno" (click)="concluir(v)">
+          {{ v.concluida ? 'Reabrir' : 'Concluir' }}
+        </button>
+        <button type="button" class="pn-icone-btn pn-icone-btn--perigo" (click)="remover(v)" [attr.aria-label]="'Remover visita de ' + v.cliente" title="Remover">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </article>
+  } @empty {
+    <div class="pn-cartao pn-vazio">Nenhuma visita neste dia. Clique em “Nova visita” para agendar.</div>
+  }
+</div>
+
+@if (modalAberto()) {
+  <div class="pn-modal-fundo" (click)="fecharModal()">
+    <div class="pn-modal" role="dialog" aria-modal="true" aria-labelledby="titulo-visita" (click)="$event.stopPropagation()">
+      <h2 id="titulo-visita">Nova visita</h2>
+      <form [formGroup]="form" (ngSubmit)="salvar()" novalidate>
+        <div class="pn-linha">
+          <div class="pn-campo">
+            <label for="v-data">Data</label>
+            <input id="v-data" type="date" formControlName="data" />
+          </div>
+          <div class="pn-campo">
+            <label for="v-hora">Hora</label>
+            <input id="v-hora" type="time" formControlName="hora" />
+          </div>
+        </div>
+        <div class="pn-campo">
+          <label for="v-tipo">Tipo</label>
+          <select id="v-tipo" formControlName="tipo">
+            @for (t of tiposLista; track t[0]) { <option [value]="t[0]">{{ t[1] }}</option> }
+          </select>
+        </div>
+        <div class="pn-campo">
+          <label for="v-cliente">Cliente</label>
+          <input id="v-cliente" type="text" formControlName="cliente" [class.invalido]="invalido('cliente')" />
+          @if (invalido('cliente')) { <small class="pn-campo__erro">Informe o nome do cliente.</small> }
+        </div>
+        <div class="pn-campo">
+          <label for="v-end">Endereço</label>
+          <input id="v-end" type="text" formControlName="endereco" placeholder="Rua, número, bairro" [class.invalido]="invalido('endereco')" />
+          @if (invalido('endereco')) { <small class="pn-campo__erro">Informe o endereço da visita.</small> }
+        </div>
+        <div class="pn-campo">
+          <label for="v-resp">Responsável</label>
+          <input id="v-resp" type="text" formControlName="responsavel" placeholder="Quem vai ao local" [class.invalido]="invalido('responsavel')" />
+          @if (invalido('responsavel')) { <small class="pn-campo__erro">Informe quem fará a visita.</small> }
+        </div>
+        <div class="pn-modal__rodape">
+          <button type="button" class="pn-btn pn-btn--fantasma" (click)="fecharModal()">Cancelar</button>
+          <button type="submit" class="pn-btn pn-btn--primario">Agendar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

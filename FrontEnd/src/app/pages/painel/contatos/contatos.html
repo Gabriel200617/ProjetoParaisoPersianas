@@ -1,0 +1,132 @@
+<header class="pn-cabecalho">
+  <div>
+    <h1>Contatos e orçamentos</h1>
+    <p>{{ total() }} contatos · arraste os cartões entre as colunas ou use o seletor de status.</p>
+  </div>
+  <div class="pn-acoes">
+    <input
+      class="busca"
+      type="search"
+      placeholder="Buscar contatos…"
+      aria-label="Buscar contatos"
+      [value]="busca()"
+      (input)="busca.set($any($event.target).value)"
+    />
+    <button type="button" class="pn-btn pn-btn--primario" (click)="abrirModal()">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      Novo contato
+    </button>
+  </div>
+</header>
+
+<div class="quadro">
+  @for (col of colunas(); track col.id) {
+    <section
+      class="coluna"
+      [class.coluna--alvo]="colunaAlvo() === col.id"
+      [attr.data-status]="col.id"
+      (dragover)="sobreColuna($event, col.id)"
+      (dragleave)="colunaAlvo.set(null)"
+      (drop)="soltar($event, col.id)"
+      [attr.aria-label]="col.rotulo"
+    >
+      <header class="coluna__topo">
+        <span class="coluna__ponto"></span>
+        <h2>{{ col.rotulo }}</h2>
+        <span class="coluna__contador">{{ col.itens.length }}</span>
+      </header>
+
+      <div class="coluna__lista">
+        @for (c of col.itens; track c.id) {
+          <article
+            class="cartao"
+            draggable="true"
+            [class.cartao--arrastando]="arrastandoId() === c.id"
+            (dragstart)="iniciarArraste(c.id, $event)"
+            (dragend)="fimDoArraste()"
+          >
+            <div class="cartao__topo">
+              <strong>{{ c.nome }}</strong>
+              <span [class]="'pn-tag pn-tag--' + c.origem">{{ origens[c.origem] }}</span>
+            </div>
+            <p class="cartao__produto">{{ c.produto }}@if (c.ambiente) { · {{ c.ambiente }} }</p>
+            @if (c.observacoes) {
+              <p class="cartao__obs">{{ c.observacoes }}</p>
+            }
+
+            <div class="cartao__rodape">
+              <span class="cartao__quando">{{ tempoRelativo(c.criadoEm) }}</span>
+              <div class="cartao__acoes">
+                <a class="pn-icone-btn" [href]="whatsapp(c)" target="_blank" rel="noopener" [attr.aria-label]="'Chamar ' + c.nome + ' no WhatsApp'" title="Chamar no WhatsApp">
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2c-5.5 0-9.96 4.46-9.96 9.96 0 1.76.46 3.48 1.34 5L2 22l5.2-1.36a9.94 9.94 0 0 0 4.84 1.23h.01c5.5 0 9.96-4.46 9.96-9.96S17.54 2 12.04 2Zm5.83 14.24c-.25.7-1.24 1.28-2.02 1.44-.55.11-1.26.2-3.65-.78-3.06-1.27-5.03-4.36-5.18-4.56-.15-.2-1.23-1.64-1.23-3.13 0-1.49.78-2.22 1.06-2.52.27-.3.6-.37.8-.37h.57c.18 0 .43-.07.67.51.25.6.85 2.09.92 2.24.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.18-.32.4-.46.53-.15.15-.31.32-.13.62.18.3.8 1.32 1.72 2.14 1.18 1.05 2.18 1.38 2.48 1.53.3.15.48.13.65-.08.18-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.28.1 1.75.83 2.05.98.3.15.5.22.57.35.08.13.08.72-.17 1.4Z"/></svg>
+                </a>
+                <button type="button" class="pn-icone-btn pn-icone-btn--perigo" (click)="remover(c)" [attr.aria-label]="'Remover ' + c.nome" title="Remover">
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <select
+              class="cartao__status"
+              [value]="c.status"
+              (change)="mudarStatus(c.id, $event)"
+              [attr.aria-label]="'Mudar status de ' + c.nome"
+            >
+              @for (s of status; track s.id) {
+                <option [value]="s.id" [selected]="s.id === c.status">{{ s.rotulo }}</option>
+              }
+            </select>
+          </article>
+        } @empty {
+          <p class="coluna__vazia">Nenhum contato aqui</p>
+        }
+      </div>
+    </section>
+  }
+</div>
+
+@if (modalAberto()) {
+  <div class="pn-modal-fundo" (click)="fecharModal()">
+    <div class="pn-modal" role="dialog" aria-modal="true" aria-labelledby="titulo-contato" (click)="$event.stopPropagation()">
+      <h2 id="titulo-contato">Novo contato</h2>
+      <form [formGroup]="form" (ngSubmit)="salvar()" novalidate>
+        <div class="pn-campo">
+          <label for="c-nome">Nome</label>
+          <input id="c-nome" type="text" formControlName="nome" [class.invalido]="invalido('nome')" />
+          @if (invalido('nome')) { <small class="pn-campo__erro">Informe o nome (mínimo 3 letras).</small> }
+        </div>
+        <div class="pn-campo">
+          <label for="c-tel">Telefone / WhatsApp</label>
+          <input id="c-tel" type="tel" formControlName="telefone" placeholder="(71) 98149-2623" [class.invalido]="invalido('telefone')" />
+          @if (invalido('telefone')) { <small class="pn-campo__erro">Use o formato (71) 98149-2623.</small> }
+        </div>
+        <div class="pn-linha">
+          <div class="pn-campo">
+            <label for="c-produto">Produto</label>
+            <select id="c-produto" formControlName="produto">
+              @for (p of produtos; track p) { <option [value]="p">{{ p }}</option> }
+            </select>
+          </div>
+          <div class="pn-campo">
+            <label for="c-amb">Ambiente</label>
+            <input id="c-amb" type="text" formControlName="ambiente" placeholder="Ex: Sala de estar" />
+          </div>
+        </div>
+        <div class="pn-campo">
+          <label for="c-origem">Como chegou até a loja?</label>
+          <select id="c-origem" formControlName="origem">
+            @for (o of origensLista; track o[0]) { <option [value]="o[0]">{{ o[1] }}</option> }
+          </select>
+        </div>
+        <div class="pn-campo">
+          <label for="c-obs">Observações</label>
+          <textarea id="c-obs" formControlName="observacoes" placeholder="Medidas, preferências, prazo…"></textarea>
+        </div>
+        <div class="pn-modal__rodape">
+          <button type="button" class="pn-btn pn-btn--fantasma" (click)="fecharModal()">Cancelar</button>
+          <button type="submit" class="pn-btn pn-btn--primario">Salvar contato</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

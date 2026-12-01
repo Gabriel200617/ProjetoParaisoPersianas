@@ -2,5 +2,9 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist/Projeto-paraiso/browser",
   "cleanUrls": true,
-  "trailingSlash": false
+  "trailingSlash": false,
+  "rewrites": [
+    { "source": "/painel", "destination": "/index.csr.html" },
+    { "source": "/painel/:path*", "destination": "/index.csr.html" }
+  ]
 }

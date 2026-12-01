@@ -1,0 +1,19 @@
+PAINEL DO PARAISO DAS PERSIANAS - FRONT-END (telas de exemplo)
+
+COMO INSTALAR
+1. Extraia este pacote DENTRO da sua pasta FrontEnd (a que tem angular.json e src).
+   Os arquivos novos entram em src/app/pages/painel e src/app/pages/auth/auth.guard.ts.
+   ATENCAO: 3 arquivos existentes serao SUBSTITUIDOS (faca backup se alterou algo neles):
+     - src/app/app.routes.ts
+     - src/app/app.routes.server.ts
+     - vercel.json
+2. Em src/app/pages/login/login.ts, troque o destino apos o login:
+     this.router.navigateByUrl('/');   ->   this.router.navigateByUrl('/painel');
+3. Rode: ng serve   e abra http://localhost:4200/login
+   (qualquer e-mail valido + senha de 6+ caracteres entra; o painel abre em /painel)
+
+ONDE LIGAR O SEU BACKEND
+- src/app/pages/painel/modelos.ts          -> o "contrato": formato dos dados (JSON) e endpoints sugeridos
+- src/app/pages/painel/painel.service.ts   -> troque o corpo dos metodos por chamadas HttpClient
+- src/app/pages/painel/dados-exemplo.ts    -> dados falsos; apague quando a API existir
+- src/app/pages/auth/auth.service.ts       -> troque entrar() por uma chamada de login real

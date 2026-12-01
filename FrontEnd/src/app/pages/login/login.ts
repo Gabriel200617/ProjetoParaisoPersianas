@@ -4,10 +4,10 @@ import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../auth/auth.service';
 
 @Component({
+  imports: [RouterLink, ReactiveFormsModule],
   selector: 'app-login',
-  imports: [ReactiveFormsModule, RouterLink],
-  templateUrl: './login.html',
   styleUrl: './login.css',
+  templateUrl: './login.html',
 })
 export class Login {
   private readonly fb = inject(NonNullableFormBuilder);
@@ -16,7 +16,8 @@ export class Login {
 
   protected readonly form = this.fb.group({
     email: ['', [Validators.required, Validators.email]],
-    senha: ['', [Validators.required, Validators.minLength(6)]],
+    // mesmo mínimo do backend (UserService.TAMANHO_MINIMO_SENHA = 8)
+    senha: ['', [Validators.required, Validators.minLength(8)]],
   });
 
   protected readonly mostrarSenha = signal(false);
@@ -38,9 +39,9 @@ export class Login {
     this.erro.set(null);
     try {
       await this.auth.entrar(this.form.getRawValue());
-      await this.router.navigateByUrl('/');
-    } catch {
-      this.erro.set('E-mail ou senha incorretos. Tente novamente.');
+      await this.router.navigateByUrl('/painel');
+    } catch (e) {
+      this.erro.set(e instanceof Error ? e.message : 'Não foi possível entrar.');
     } finally {
       this.enviando.set(false);
     }

@@ -1,0 +1,154 @@
+/* Estilos compartilhados pelas telas do painel (botões, formulários, modal, tags). */
+:host {
+  display: block;
+  --st-novo: #3c9a52;
+  --st-visita: #2f7f9a;
+  --st-orcamento: #c98a1b;
+  --st-fechado: #1f6b34;
+  --st-perdido: #8a8f8b;
+  --erro: #b3261e;
+}
+
+.pn-cabecalho {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 28px;
+}
+.pn-cabecalho h1 { font-size: clamp(1.6rem, 1.3rem + 1vw, 2.1rem); line-height: 1.15; }
+.pn-cabecalho p { margin-top: 6px; color: var(--carvao-suave); font-size: 0.95rem; }
+.pn-acoes { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+/* ----- botões ----- */
+.pn-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1.5px solid transparent;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+}
+.pn-btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+.pn-btn--primario { background: var(--verde-700); color: var(--branco); }
+.pn-btn--primario:hover:not(:disabled) { background: var(--verde-600); transform: translateY(-1px); }
+.pn-btn--fantasma { background: var(--branco); color: var(--verde-800); border-color: var(--linha); }
+.pn-btn--fantasma:hover { border-color: var(--verde-700); background: var(--verde-100); }
+.pn-btn--pequeno { height: 34px; padding: 0 12px; font-size: 0.8rem; }
+.pn-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+.pn-icone-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--linha);
+  background: var(--branco);
+  color: var(--carvao-suave);
+  cursor: pointer;
+  text-decoration: none;
+  transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+.pn-icone-btn svg { width: 16px; height: 16px; }
+.pn-icone-btn:hover { color: var(--verde-700); border-color: var(--verde-700); background: var(--verde-100); }
+.pn-icone-btn--perigo:hover { color: var(--erro); border-color: var(--erro); background: #fbeceb; }
+
+/* ----- cartões e tags ----- */
+.pn-cartao {
+  background: var(--branco);
+  border: 1px solid var(--linha);
+  border-radius: 16px;
+}
+.pn-tag {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: var(--verde-100);
+  color: var(--verde-800);
+}
+.pn-tag--instagram { background: #f5e6f0; color: #8a2f66; }
+.pn-tag--whatsapp { background: var(--verde-100); color: var(--verde-800); }
+.pn-tag--site { background: #e3eef3; color: #245f75; }
+.pn-tag--indicacao { background: #f6ecd6; color: #7a5410; }
+
+.pn-vazio {
+  padding: 28px 16px;
+  text-align: center;
+  color: var(--carvao-suave);
+  font-size: 0.9rem;
+}
+
+/* ----- formulários ----- */
+.pn-campo { margin-bottom: 14px; }
+.pn-campo label { display: block; margin-bottom: 6px; font-size: 0.82rem; font-weight: 700; color: var(--verde-900); }
+.pn-campo input,
+.pn-campo select,
+.pn-campo textarea {
+  width: 100%;
+  padding: 0 14px;
+  height: 46px;
+  font: inherit;
+  font-size: 0.95rem;
+  color: var(--carvao);
+  background: var(--branco);
+  border: 1.5px solid var(--linha);
+  border-radius: 12px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.pn-campo textarea { height: 84px; padding: 12px 14px; resize: vertical; }
+.pn-campo input:focus,
+.pn-campo select:focus,
+.pn-campo textarea:focus {
+  outline: none;
+  border-color: var(--verde-600);
+  box-shadow: 0 0 0 4px rgba(60, 154, 82, 0.18);
+}
+.pn-campo input.invalido { border-color: var(--erro); }
+.pn-campo__erro { display: block; margin-top: 5px; font-size: 0.78rem; color: var(--erro); }
+.pn-linha { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+/* ----- modal ----- */
+.pn-modal-fundo {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(16, 40, 26, 0.55);
+  animation: pn-aparecer 0.15s ease both;
+}
+.pn-modal {
+  width: 100%;
+  max-width: 520px;
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  padding: 26px;
+  background: var(--marfim);
+  border-radius: 18px;
+  box-shadow: var(--sombra-forte);
+}
+.pn-modal h2 { font-size: 1.35rem; margin-bottom: 18px; }
+.pn-modal__rodape { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; }
+@keyframes pn-aparecer { from { opacity: 0; } to { opacity: 1; } }
+
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2.5px solid var(--verde-600);
+  outline-offset: 2px;
+}
+
+@media (max-width: 520px) {
+  .pn-linha { grid-template-columns: 1fr; }
+}

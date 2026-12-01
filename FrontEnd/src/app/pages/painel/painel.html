@@ -1,0 +1,87 @@
+<div class="app" [class.app--menu-aberto]="menuAberto()">
+  <aside class="lateral" aria-label="Menu do painel">
+    <a routerLink="/painel/resumo" class="lateral__marca">
+      <span class="lateral__selo"><img src="assets/logo.png" alt="" width="40" height="40" /></span>
+      <span class="lateral__nome">Paraíso <em>das Persianas</em><small>Painel da equipe</small></span>
+    </a>
+
+    <nav class="lateral__nav">
+      @for (item of itens; track item.rota) {
+        <a
+          [routerLink]="'/painel/' + item.rota"
+          routerLinkActive="ativo"
+          (click)="menuAberto.set(false)"
+        >
+          @switch (item.rota) {
+            @case ('resumo') {
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <rect x="3.5" y="3.5" width="7" height="8" rx="1.5" stroke="currentColor" stroke-width="1.8"/>
+                <rect x="13.5" y="3.5" width="7" height="5" rx="1.5" stroke="currentColor" stroke-width="1.8"/>
+                <rect x="13.5" y="11.5" width="7" height="9" rx="1.5" stroke="currentColor" stroke-width="1.8"/>
+                <rect x="3.5" y="14.5" width="7" height="6" rx="1.5" stroke="currentColor" stroke-width="1.8"/>
+              </svg>
+            }
+            @case ('contatos') {
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="9" cy="8" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+                <path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                <path d="M16 4.8a3.3 3.3 0 0 1 0 6.4M18.5 14.9c1.6.8 2.7 2.4 3 5.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+            }
+            @case ('agenda') {
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <rect x="3.5" y="5" width="17" height="15.5" rx="2" stroke="currentColor" stroke-width="1.8"/>
+                <path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+            }
+            @case ('galeria') {
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <rect x="3.5" y="4.5" width="17" height="15" rx="2" stroke="currentColor" stroke-width="1.8"/>
+                <circle cx="9" cy="10" r="1.7" stroke="currentColor" stroke-width="1.6"/>
+                <path d="m4 18 5-4.5 3.5 3 3-2.5 4.5 4" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+              </svg>
+            }
+          }
+          {{ item.rotulo }}
+        </a>
+      }
+    </nav>
+
+    <div class="lateral__rodape">
+      <a routerLink="/" class="lateral__ver-site">↗ Ver o site</a>
+      <div class="usuario">
+        <span class="usuario__avatar" aria-hidden="true">{{ inicial() }}</span>
+        <span class="usuario__dados">
+          <strong>{{ usuario()?.nome }}</strong>
+          <small>{{ usuario()?.email }}</small>
+        </span>
+      </div>
+      <button type="button" class="lateral__sair" (click)="sair()">Sair</button>
+    </div>
+
+    <div class="lateral__faixas" aria-hidden="true">
+      @for (i of [0,1,2,3,4,5,6,7,8,9,10,11]; track i) { <span></span> }
+    </div>
+  </aside>
+
+  <div class="fundo" (click)="menuAberto.set(false)"></div>
+
+  <div class="conteudo">
+    <header class="topo">
+      <button
+        type="button"
+        class="topo__menu"
+        (click)="menuAberto.set(!menuAberto())"
+        aria-label="Abrir menu"
+        [attr.aria-expanded]="menuAberto()"
+      >
+        <span></span><span></span><span></span>
+      </button>
+      <span class="topo__titulo">Paraíso <em>das Persianas</em></span>
+    </header>
+
+    <main class="pagina">
+      <router-outlet />
+    </main>
+  </div>
+</div>

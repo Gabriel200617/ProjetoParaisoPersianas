@@ -1,0 +1,95 @@
+<header class="pn-cabecalho">
+  <div>
+    <h1>Galeria do site</h1>
+    <p>{{ visiveis() }} de {{ dados.fotos().length }} fotos aparecem na página inicial.</p>
+  </div>
+  <div class="pn-acoes">
+    <input #arquivo type="file" accept="image/*" hidden (change)="escolherArquivo($event)" />
+    <button type="button" class="pn-btn pn-btn--primario" (click)="arquivo.click()">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 16V5m0 0-4 4m4-4 4 4M5 15v3.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Adicionar foto
+    </button>
+  </div>
+</header>
+
+<p class="aviso">
+  <strong>Modo exemplo:</strong> as alterações ficam só na memória e somem ao recarregar a página.
+  O envio real das fotos depende do backend.
+</p>
+
+<div class="grade">
+  @for (f of dados.fotos(); track f.id) {
+    <article class="pn-cartao foto" [class.foto--oculta]="!f.visivel">
+      <div class="foto__imagem">
+        <img [src]="f.src" [alt]="f.legenda" loading="lazy" />
+        @if (!f.visivel) { <span class="foto__selo">Oculta no site</span> }
+      </div>
+
+      <div class="foto__corpo">
+        @if (editandoId() === f.id) {
+          <input
+            class="foto__input"
+            type="text"
+            [value]="f.legenda"
+            aria-label="Legenda da foto"
+            (change)="salvarLegenda(f, $event)"
+            (keydown.enter)="editandoId.set(null)"
+          />
+        } @else {
+          <p class="foto__legenda">{{ f.legenda }}</p>
+        }
+
+        <div class="foto__acoes">
+          <button
+            type="button"
+            class="chave"
+            role="switch"
+            [attr.aria-checked]="f.visivel"
+            (click)="dados.alternarVisivel(f.id)"
+          >
+            <span class="chave__trilho"><span class="chave__bola"></span></span>
+            {{ f.visivel ? 'Visível' : 'Oculta' }}
+          </button>
+
+          <span class="foto__botoes">
+            <button
+              type="button"
+              class="pn-icone-btn"
+              (click)="editandoId.set(editandoId() === f.id ? null : f.id)"
+              [attr.aria-label]="editandoId() === f.id ? 'Concluir edição' : 'Editar legenda'"
+              [title]="editandoId() === f.id ? 'Concluir edição' : 'Editar legenda'"
+            >
+              @if (editandoId() === f.id) {
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              } @else {
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m4 20 1-4L16.5 4.5a2 2 0 0 1 3 3L8 19l-4 1Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+              }
+            </button>
+            <button type="button" class="pn-icone-btn pn-icone-btn--perigo" (click)="remover(f)" [attr.aria-label]="'Remover ' + f.legenda" title="Remover">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </span>
+        </div>
+      </div>
+    </article>
+  } @empty {
+    <div class="pn-cartao pn-vazio vazio-grade">Nenhuma foto ainda. Clique em “Adicionar foto”.</div>
+  }
+</div>
+
+@if (novaFoto(); as foto) {
+  <div class="pn-modal-fundo" (click)="cancelarNovaFoto()">
+    <div class="pn-modal" role="dialog" aria-modal="true" aria-labelledby="titulo-foto" (click)="$event.stopPropagation()">
+      <h2 id="titulo-foto">Nova foto na galeria</h2>
+      <img class="previa" [src]="foto.src" alt="Pré-visualização da foto escolhida" />
+      <div class="pn-campo">
+        <label for="f-legenda">Legenda</label>
+        <input id="f-legenda" type="text" [value]="foto.legenda" (input)="atualizarLegendaNova($event)" placeholder="Ex: Persiana vertical — sala de estar" />
+      </div>
+      <div class="pn-modal__rodape">
+        <button type="button" class="pn-btn pn-btn--fantasma" (click)="cancelarNovaFoto()">Cancelar</button>
+        <button type="button" class="pn-btn pn-btn--primario" (click)="confirmarNovaFoto()">Adicionar à galeria</button>
+      </div>
+    </div>
+  </div>
+}

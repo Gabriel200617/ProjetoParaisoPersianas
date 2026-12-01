@@ -1,0 +1,98 @@
+<header class="pn-cabecalho">
+  <div>
+    <h1>Olá, <span class="nome">{{ nome() }}</span></h1>
+    <p>{{ hoje }}</p>
+  </div>
+  <div class="pn-acoes">
+    <a routerLink="/painel/contatos" class="pn-btn pn-btn--primario">Ver contatos</a>
+  </div>
+</header>
+
+<section class="indicadores" aria-label="Indicadores">
+  <article class="pn-cartao indicador">
+    <span class="indicador__marca" style="--cor: var(--st-novo)"></span>
+    <p class="indicador__rotulo">Novos contatos</p>
+    <strong class="indicador__valor">{{ dados.contagem().novos }}</strong>
+    <p class="indicador__nota">aguardando resposta</p>
+  </article>
+  <article class="pn-cartao indicador">
+    <span class="indicador__marca" style="--cor: var(--st-visita)"></span>
+    <p class="indicador__rotulo">Visitas nos próximos 7 dias</p>
+    <strong class="indicador__valor">{{ dados.contagem().visitasSemana }}</strong>
+    <p class="indicador__nota">medições, instalações e manutenções</p>
+  </article>
+  <article class="pn-cartao indicador">
+    <span class="indicador__marca" style="--cor: var(--st-orcamento)"></span>
+    <p class="indicador__rotulo">Orçamentos em aberto</p>
+    <strong class="indicador__valor">{{ dados.contagem().orcamentos }}</strong>
+    <p class="indicador__nota">enviados, sem resposta final</p>
+  </article>
+  <article class="pn-cartao indicador">
+    <span class="indicador__marca" style="--cor: var(--st-fechado)"></span>
+    <p class="indicador__rotulo">Negócios fechados</p>
+    <strong class="indicador__valor">{{ dados.contagem().fechados }}</strong>
+    <p class="indicador__nota">no total</p>
+  </article>
+</section>
+
+<div class="grade">
+  <section class="pn-cartao painel-caixa">
+    <header class="painel-caixa__topo">
+      <h2>Próximas visitas</h2>
+      <a routerLink="/painel/agenda">Abrir agenda →</a>
+    </header>
+    @for (v of dados.proximasVisitas(); track v.id) {
+      <div class="linha">
+        <div class="linha__quando">
+          <strong>{{ v.hora }}</strong>
+          <small>{{ rotuloDia(v.data) }}</small>
+        </div>
+        <div class="linha__texto">
+          <strong>{{ v.cliente }}</strong>
+          <small>{{ tipos[v.tipo] }} · {{ v.responsavel }}</small>
+        </div>
+      </div>
+    } @empty {
+      <p class="pn-vazio">Nenhuma visita marcada. Aproveite para agendar!</p>
+    }
+  </section>
+
+  <section class="pn-cartao painel-caixa">
+    <header class="painel-caixa__topo">
+      <h2>Contatos novos</h2>
+      <a routerLink="/painel/contatos">Ver todos →</a>
+    </header>
+    @for (c of dados.contatosRecentes(); track c.id) {
+      <div class="linha">
+        <div class="linha__avatar" aria-hidden="true">{{ c.nome.charAt(0) }}</div>
+        <div class="linha__texto">
+          <strong>{{ c.nome }}</strong>
+          <small>{{ c.produto }} · {{ c.ambiente }}</small>
+        </div>
+        <div class="linha__direita">
+          <span [class]="'pn-tag pn-tag--' + c.origem">{{ origens[c.origem] }}</span>
+          <small>{{ tempoRelativo(c.criadoEm) }}</small>
+        </div>
+      </div>
+    } @empty {
+      <p class="pn-vazio">Nenhum contato novo. Tudo respondido!</p>
+    }
+  </section>
+
+  <section class="pn-cartao painel-caixa painel-caixa--larga">
+    <header class="painel-caixa__topo">
+      <h2>Funil de contatos</h2>
+    </header>
+    <div class="funil">
+      @for (s of dados.totalPorStatus(); track s.id) {
+        <div class="funil__linha">
+          <span class="funil__rotulo">{{ s.rotulo }}</span>
+          <div class="funil__trilho">
+            <span class="funil__barra" [style.width.%]="s.percentual" [style.background]="cores[s.id]"></span>
+          </div>
+          <span class="funil__valor">{{ s.quantidade }}</span>
+        </div>
+      }
+    </div>
+  </section>
+</div>

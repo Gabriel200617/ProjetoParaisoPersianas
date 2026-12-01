@@ -1,0 +1,71 @@
+.semana { padding: 18px; margin-bottom: 26px; }
+.semana__topo { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+.semana__rotulo { min-width: 150px; text-align: center; font-family: var(--fonte-display); font-size: 1.1rem; font-weight: 500; }
+.semana__hoje { margin-left: auto; }
+
+.semana__dias { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+.dia {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 4px 8px;
+  border: 1.5px solid transparent;
+  border-radius: 14px;
+  background: var(--marfim);
+  font: inherit;
+  color: var(--carvao);
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+.dia:hover { border-color: var(--verde-500); }
+.dia__nome { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--carvao-suave); }
+.dia__numero { font-family: var(--fonte-display); font-size: 1.5rem; line-height: 1.1; }
+.dia__pontos { height: 20px; display: grid; place-items: center; }
+.dia__contagem { min-width: 20px; padding: 1px 6px; border-radius: 999px; background: var(--verde-200); color: var(--verde-900); font-size: 0.7rem; font-weight: 800; }
+.dia--hoje .dia__numero { color: var(--verde-700); }
+.dia--hoje { border-color: var(--verde-200); }
+.dia--ativo { background: var(--verde-700); color: var(--branco); border-color: var(--verde-700); }
+.dia--ativo .dia__nome { color: var(--verde-200); }
+.dia--ativo .dia__numero { color: var(--branco); }
+.dia--ativo .dia__contagem { background: var(--branco); color: var(--verde-800); }
+
+.titulo-dia { margin-bottom: 14px; font-size: 1.3rem; }
+.titulo-dia::first-letter { text-transform: uppercase; }
+.visitas { display: flex; flex-direction: column; gap: 12px; }
+
+.visita {
+  position: relative;
+  display: grid;
+  grid-template-columns: 84px 1fr auto;
+  align-items: center;
+  gap: 18px;
+  padding: 18px 20px 18px 24px;
+  overflow: hidden;
+}
+.visita::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--cor, var(--verde-600)); }
+.visita[data-tipo='medicao'] { --cor: var(--st-visita); }
+.visita[data-tipo='instalacao'] { --cor: var(--st-fechado); }
+.visita[data-tipo='manutencao'] { --cor: var(--st-orcamento); }
+.visita--concluida { opacity: 0.62; }
+.visita--concluida strong { text-decoration: line-through; }
+
+.visita__hora { font-family: var(--fonte-display); font-size: 1.7rem; color: var(--verde-800); }
+.visita__corpo { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.visita__linha { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.visita__linha strong { font-size: 1.02rem; }
+.visita__tipo { padding: 3px 10px; border-radius: 999px; background: color-mix(in srgb, var(--cor) 14%, white); color: var(--cor); font-size: 0.74rem; font-weight: 800; }
+.visita__endereco { display: inline-flex; align-items: center; gap: 6px; color: var(--carvao-suave); font-size: 0.86rem; text-decoration: none; }
+.visita__endereco svg { width: 16px; height: 16px; flex-shrink: 0; }
+.visita__endereco:hover { color: var(--verde-700); text-decoration: underline; }
+.visita__resp { font-size: 0.82rem; color: var(--carvao-suave); }
+.visita__acoes { display: flex; align-items: center; gap: 8px; }
+
+@media (max-width: 700px) {
+  .semana { padding: 14px 10px; }
+  .semana__dias { gap: 4px; }
+  .dia__numero { font-size: 1.25rem; }
+  .visita { grid-template-columns: 1fr; gap: 10px; }
+  .visita__hora { font-size: 1.4rem; }
+  .visita__acoes { justify-content: flex-start; }
+}
